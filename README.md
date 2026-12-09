@@ -53,7 +53,7 @@ npm run typecheck
 npm run build     # bundles src/ into addon/content/greylit.js and zips build/greylit-<version>.xpi
 ```
 
-Releasing: `npm run release -- 0.4.0` sets the version, rewrites `updates.json`, runs the tests, builds, commits and tags; then `git push --follow-tags`. The tag triggers GitHub Actions, which builds the `.xpi` and attaches it to a GitHub release. Zotero picks it up at its next update check.
+Releasing: `npm run release -- 0.4.0` sets the version, rewrites `updates.json`, runs the tests, builds and commits; then `git push`. A version change in `addon/manifest.json` on `main` triggers GitHub Actions, which builds the `.xpi`, tags `v0.4.0` and publishes the GitHub release. Zotero picks it up at its next update check.
 
 `test/fixtures/real_europresse.pdf` is git-ignored (Europresse exports are licensed for personal use); the tests that need it are skipped when it is absent.
 

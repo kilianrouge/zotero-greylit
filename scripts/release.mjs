@@ -1,6 +1,6 @@
 // Usage: npm run release -- 0.3.0
-// Sets the version, writes updates.json (read by Zotero's update check), commits and tags.
-// Pushing the tag (git push --follow-tags) makes GitHub Actions build the .xpi and publish the release.
+// Sets the version, writes updates.json (read by Zotero's update check) and commits.
+// Pushing to main makes GitHub Actions build the .xpi, tag v<version> and publish the release.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { writeUpdates } from "./updates.mjs";
@@ -19,6 +19,6 @@ writeUpdates(manifest);
 
 sh("npm test");
 sh("npm run build");
-sh(`git add -A && git commit -m "Release ${version}" && git tag v${version}`);
-console.log(`\nNow: git push --follow-tags`);
+sh(`git add -A && git commit -m "Release ${version}"`);
+console.log(`\nNow: git push (GitHub Actions publishes the release)`);
 

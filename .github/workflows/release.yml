@@ -1,7 +1,11 @@
 name: Release
+# A new version in addon/manifest.json on main = a new release.
+# GitHub creates the tag v<version> and attaches the built .xpi.
 on:
   push:
-    tags: ["v*"]
+    branches: ["main"]
+    paths: ["addon/manifest.json"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,16 +17,24 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - name: Check tag matches manifest
-        run: |
-          v=$(node -p "require('./addon/manifest.json').version")
-          test "v$v" = "${GITHUB_REF_NAME}"
-      - name: Publish release with the .xpi
+      - name: Version
+        id: v
+        run: echo "version=$(node -p "require('./addon/manifest.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(node -p "require('./addon/manifest.json').version")
-          gh release create "$GITHUB_REF_NAME" "build/greylit-$v.xpi" --title "GreyLit $v" --generate-notes
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.exists.outputs.skip == 'false'
+        run: npm ci && npm test && npm run build
+      - name: Check updates.json points to this version
+        if: steps.exists.outputs.skip == 'false'
+        run: grep -q "\"version\": \"${{ steps.v.outputs.version }}\"" updates.json
+      - name: Publish release with the .xpi
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.v.outputs.version }}
+          gh release create "v$v" "build/greylit-$v.xpi" --target "$GITHUB_SHA" --title "GreyLit $v" --generate-notes
