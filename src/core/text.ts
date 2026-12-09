@@ -59,6 +59,8 @@ export function fixNameCase(s: string): string {
     .join("");
 }
 
+const SMALL_WORDS = new Set(["et", "de", "du", "des", "la", "le", "les", "en", "and", "of", "the", "for", "pour", "sur", "par"]);
+
 /** Sentence-case an all-caps organisation name, preserving likely acronyms. */
 export function fixOrgCase(s: string): string {
   if (!isAllCaps(s)) return s;
@@ -66,7 +68,7 @@ export function fixOrgCase(s: string): string {
   if (words.length === 1) return s; // acronym alone
   const out = words.map((w, i) => {
     const lw = w.toLowerCase();
-    if (/^[A-Z]{2,6}$/.test(w) && !/[AEIOUY]/.test(w.slice(1))) return w; // likely acronym
+    if (/^[A-Z]{2,6}$/.test(w) && !/[AEIOUY]/.test(w.slice(1)) && !SMALL_WORDS.has(lw)) return w; // likely acronym
     if (i === 0) return lw.charAt(0).toUpperCase() + lw.slice(1);
     return lw;
   });
@@ -81,3 +83,6 @@ export function isAcronym(s: string): boolean {
 export function truncate(s: string, n: number): string {
   return s.length <= n ? s : s.slice(0, n - 1) + "…";
 }
+
+/** Words that mark an organisation name (French and English). */
+export const ORG_WORDS = /\b(minist[eè]re|ministry|agence|agency|institut|institute|office|banque|bank|conseil|council|commission|committee|comit[ée]|direction|directorate|association|fondation|foundation|universit[ée]|university|school|[ée]cole|department|d[ée]partement|faculty|facult[ée]|centre|center|group|groupe|gmbh|inc\.?|ltd|observatoire|observatory|cour|court|haut conseil|inspection|service|secr[ée]tariat|assembl[ée]e|s[ée]nat|parliament|parlement|programme|program|network|r[ée]seau|alliance|federation|f[ée]d[ée]ration|union|syndicat|chambre|project|projet|initiative|think tank|laboratoire|laboratory|ademe|oecd|ocde|imf|fmi|iea|aie|insee|cepii|ofce|iddri|i4ce)\b/i;

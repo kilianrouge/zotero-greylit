@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "GreyLit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Metadata for grey literature: French institutional reports, web pages printed to PDF, news articles. Entity normalisation, Albert LLM fallback with quoted evidence.",
   "author": "Kilian Rouge",
   "icons": {

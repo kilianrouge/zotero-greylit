@@ -5,7 +5,7 @@ import { bodySize, fullText, marginLines } from "./docdata";
 import { parseDate } from "./dates";
 import { findIdentifiers } from "./identifiers";
 import { NEWS_SITES, newsNameForURL } from "./news";
-import { collapse, stripAccents } from "./text";
+import { ORG_WORDS, collapse, fixOrgCase, stripAccents } from "./text";
 import { splitPerson } from "./europresse";
 
 const URL_RE = /\bhttps?:\/\/[^\s"<>]+/g;
@@ -160,12 +160,51 @@ export function coverDate(doc: DocData): Signals["coverDate"] {
   return undefined;
 }
 
+/**
+ * Organisation names on the cover page. Short consecutive lines are joined first
+ * ("Direction générale" + "du Trésor"); the title block and sentences are ignored.
+ */
+export function coverOrgs(doc: DocData, title?: string): Signals["coverOrgs"] {
+  const p = doc.pages[0];
+  if (!p) return [];
+  // cover logos and directorate names often sit in the top margin band: keep them,
+  // only drop browser-print furniture (URLs, page counters, print dates)
+  const isCover = p.lines.length <= 30;
+  const lines = p.lines.filter((l) => !/https?:\/\/|^\d+\s*\/\s*\d+$|\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}/.test(l.text) && (isCover || l.yTop < p.height * 0.35));
+  const titleKey = title ? collapse(title).toLowerCase() : "";
+  // group lines into blocks: same font size, vertically adjacent, short
+  const blocks: { text: string; lines: typeof lines }[] = [];
+  for (const l of lines) {
+    const prev = blocks[blocks.length - 1];
+    const last = prev?.lines[prev.lines.length - 1];
+    if (last && Math.abs(last.size - l.size) < 1 && l.yTop - last.yBottom < l.size * 1.1 && Math.abs(last.x0 - l.x0) < 60 && prev.text.length < 160) {
+      prev.lines.push(l);
+      prev.text = collapse(prev.text + " " + l.text);
+    } else blocks.push({ text: l.text, lines: [l] });
+  }
+  const out: Signals["coverOrgs"] = [];
+  for (const b of blocks) {
+    const t = b.text.replace(/\s*[|•–-]\s*$/, "").trim();
+    if (t.length < 6 || t.length > 160) continue;
+    if (titleKey && (titleKey.includes(t.toLowerCase()) || t.toLowerCase().includes(titleKey))) continue;
+    if (/[.!?;:]$/.test(t) && !/\.$/.test(t.replace(/\b[A-Z]\.$/, ""))) continue;
+    if (/\b(rapport|report|étude|note|synthèse|annexe|n°|no\.)\b/i.test(t) && !/^(minist|direction|conseil|inspection|agence|institut|banque|cour|haut)/i.test(t)) continue;
+    if (!ORG_WORDS.test(t)) continue;
+    // the org name starts at its org word ("Établi par le Conseil général ..." -> "Conseil général ...")
+    const m = ORG_WORDS.exec(t);
+    const start = m && m.index > 0 && /^(par|by|établi par|publié par|published by|réalisé par)\b/i.test(t) ? m.index : 0;
+    const value = fixOrgCase(t.slice(start));
+    if (!out.some((o) => o.value === value)) out.push({ value, evidence: b.text });
+  }
+  return out.slice(0, 4);
+}
+
 export function extractSignals(doc: DocData): Signals {
   const text = fullText(doc);
   const margins = readPrintMargins(doc);
   const urlsInText = Array.from(new Set((text.match(URL_RE) ?? []).map((u) => cleanURL(u).url)));
   const identifiers = findIdentifiers(text);
-  return {
+  const sig: Signals = {
     margins,
     isBrowserPrint: !!margins.url || !!detectBrowser(doc.info),
     identifiers,
@@ -175,7 +214,10 @@ export function extractSignals(doc: DocData): Signals {
     urlsInText,
     infoAuthors: parseInfoAuthors(doc.info.Author),
     coverDate: coverDate(doc),
+    coverOrgs: [],
   };
+  sig.coverOrgs = coverOrgs(doc, sig.titleCandidate?.value);
+  return sig;
 }
 
 /** Europresse exports: date is encoded in the document id "news·20240312·LM·...". */

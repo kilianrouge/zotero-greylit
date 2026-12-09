@@ -8,7 +8,7 @@ import { evidenceScore, valueSupported } from "./llm";
 import { EntityStore } from "./entities";
 import { normalizeDateField, parseDate } from "./dates";
 import { normalizePublicationTitle, newsNameForURL } from "./news";
-import { collapse, fixNameCase, isAcronym, matchKey } from "./text";
+import { ORG_WORDS, collapse, fixNameCase, isAcronym, matchKey } from "./text";
 import { europresseDate } from "./signals";
 
 export interface MergePrefs {
@@ -58,7 +58,6 @@ export function fieldFor(neutral: string, itemType: string): string | undefined 
   return f === "" ? undefined : f;
 }
 
-const ORG_WORDS = /\b(minist[eè]re|ministry|agence|agency|institut|institute|office|banque|bank|conseil|council|commission|committee|comit[ée]|direction|directorate|association|fondation|foundation|universit[ée]|university|school|[ée]cole|department|d[ée]partement|faculty|facult[ée]|centre|center|group|groupe|gmbh|inc\.?|ltd|sa|sas|observatoire|observatory|cour|court|haut conseil|inspection|service|secr[ée]tariat|assembl[ée]e|s[ée]nat|parliament|parlement|programme|program|network|r[ée]seau|alliance|federation|f[ée]d[ée]ration|union|syndicat|chambre|project|projet|initiative|think tank|laboratoire|laboratory|ademe|oecd|ocde|imf|fmi|iea|aie|insee|cepii|ofce|iddri|i4ce)\b/i;
 const AFFILIATION_WORDS = /\b(universit[ée]|university|school|[ée]cole|department|d[ée]partement|faculty|facult[ée]|gmbh|laborato|lab\b|group\b)/i;
 
 function conf(score: number, supported: boolean): Confidence {
@@ -272,7 +271,18 @@ export function buildDraft(input: MergeInput): Draft {
   let publisher: Evidenced | undefined = llmField(llm?.publisher, evidenceText);
   if (!publisher && pubField && fields[pubField]) publisher = fields[pubField];
   let publisherAcr = llm?.publisher?.acronym;
-  const parent = llmField(llm?.publisher_parent, evidenceText);
+  let parent = llmField(llm?.publisher_parent, evidenceText);
+  // No LLM answer: organisations printed on the cover ("Direction générale du Trésor").
+  // The most specific body publishes; a ministry above it is the parent.
+  const llmHasOrgAuthor = creators.some((c) => c.value.kind === "org" && c.value.role === "author");
+  if (!publisher && !llmHasOrgAuthor && signals.coverOrgs.length) {
+    const isMinistry = (n: string) => /^minist[eè]re\b|^ministry\b/i.test(n);
+    const specific = signals.coverOrgs.find((o) => !isMinistry(o.value)) ?? signals.coverOrgs[0];
+    publisher = { value: specific.value, source: "cover", evidence: specific.evidence, page: 1, confidence: "medium" };
+    const ministry = signals.coverOrgs.find((o) => isMinistry(o.value) && o !== specific);
+    if (ministry && !parent) parent = { value: ministry.value, source: "cover", evidence: ministry.evidence, page: 1, confidence: "medium" };
+    log.push(`Publisher taken from the cover: "${specific.value}"${ministry ? `, parent "${ministry.value}"` : ""}.`);
+  }
   let pubEntityName: string | undefined;
   if (publisher) {
     const r = store.resolve(publisher.value, publisherAcr);
@@ -299,7 +309,7 @@ export function buildDraft(input: MergeInput): Draft {
     if (soleOrgAuthor && sameOrg((firstOrg!.value as OrgCreator).name, pubEntityName, store)) {
       // APA: omit the publisher when it is the author; use the parent body if printed.
       if (parent) {
-        const p = store.find(parent.value)!.entity;
+        const p = (store.find(parent.value) ?? store.resolve(parent.value)).entity;
         fields[pubField] = { ...parent, value: p.name };
         log.push(`Institution set to parent body "${p.name}" (author is a sub-unit).`);
       } else if (prefs.omitPublisherWhenSameAsAuthor) {

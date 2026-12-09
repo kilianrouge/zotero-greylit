@@ -87,6 +87,8 @@ export interface Signals {
   infoAuthors: { lastName: string; firstName: string }[];
   /** a short line on the cover that is only a date ("Décembre 2026") */
   coverDate?: { value: string; evidence: string };
+  /** organisation names printed on the cover, top to bottom */
+  coverOrgs: { value: string; evidence: string }[];
 }
 
 export interface Identifiers {

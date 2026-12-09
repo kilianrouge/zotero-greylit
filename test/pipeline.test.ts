@@ -165,8 +165,9 @@ describe("DG Trésor report (real file, no LLM)", async () => {
     expect(sig.infoAuthors.map((a) => a.lastName)).toEqual(["Rabier", "Tamokoue Kamga", "Taconet", "Chabrol", "Marquis"]);
     expect(d.itemType).toBe("report");
     expect(d.fields.date.value).toBe("2026-12");
-    expect(d.creators.every((c) => c.value.role === "contributor")).toBe(true);
-    expect(d.tags).toContain("_meta:review"); // no author without the LLM
+    expect(d.creators.filter((c) => c.value.role === "contributor")).toHaveLength(5);
+    expect(d.creators[0].value).toMatchObject({ kind: "org", name: "Direction générale du Trésor" });
+    expect(d.tags).toContain("_meta:review"); // title from layout only, to be checked
   });
   it("the LLM prompt starts with the cover", () => {
     const p = buildUserPrompt(doc, sig);
@@ -202,5 +203,29 @@ if (existsSync(F("real_europresse.pdf"))) describe("Europresse draft", async () 
     expect(d.fields.url.value).toBe("https://www.monde-diplomatique.fr/2026/12/LAMBERT/70261");
     expect(d.creators[0].value).toMatchObject({ lastName: "Lemoine", firstName: "Benjamin" });
     expect(d.tags).not.toContain("_meta:review");
+  });
+});
+
+describe("cover organisations (no LLM)", async () => {
+  it("DG Trésor report: DG Trésor is the group author", async () => {
+    const doc = await pdfDoc(F("real_dgt_adaptation.pdf"));
+    const sig = extractSignals(doc);
+    expect(sig.coverOrgs.map((o) => o.value)).toContain("Direction générale du Trésor");
+    const d = buildDraft({ signals: sig, evidenceText: docTextForEvidence(doc, sig), store: new EntityStore() });
+    expect(d.creators[0].value).toMatchObject({ kind: "org", name: "Direction générale du Trésor", role: "author" });
+    expect(d.fields.title.value).toMatch(/^Les enjeux économiques/);
+    expect(d.fields.date.value).toBe("2026-12");
+  });
+  it("CGAAER cover: council publishes, ministry is the parent", async () => {
+    const doc = await pdfDoc(F("cgaaer.pdf"));
+    const sig = extractSignals(doc);
+    expect(sig.coverOrgs.map((o) => o.value)).toEqual([
+      "Ministère de l'agriculture et de la souveraineté alimentaire",
+      "Conseil général de l'alimentation, de l'agriculture et des espaces ruraux",
+    ]);
+  });
+  it("no organisation invented from a title", () => {
+    const sig = extractSignals(textDoc("Le service public de la donnée\nUne étude prospective\nMars 2025"));
+    expect(sig.coverOrgs.length).toBeLessThanOrEqual(1);
   });
 });
