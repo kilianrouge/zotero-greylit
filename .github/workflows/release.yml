@@ -19,7 +19,8 @@ jobs:
           cache: npm
       - name: Version
         id: v
-        run: echo "version=$(node -p "require('./addon/manifest.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('./addon/manifest.json').version")" >> "$GITHUB_OUTPUT"
       - name: Skip if this version is already released
         id: exists
         env:
@@ -27,10 +28,14 @@ jobs:
         run: |
           if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.exists.outputs.skip == 'false'
-        run: npm ci && npm test && npm run build
+        run: |
+          npm ci
+          npm test
+          npm run build
       - name: Check updates.json points to this version
         if: steps.exists.outputs.skip == 'false'
-        run: grep -q "\"version\": \"${{ steps.v.outputs.version }}\"" updates.json
+        run: |
+          node -e "const u=require('./updates.json'); const v=Object.values(u.addons)[0].updates[0].version; if (v !== '${{ steps.v.outputs.version }}') { console.error('updates.json is at ' + v); process.exit(1) }"
       - name: Publish release with the .xpi
         if: steps.exists.outputs.skip == 'false'
         env:

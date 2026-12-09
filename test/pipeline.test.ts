@@ -188,7 +188,7 @@ describe("DG Trésor report (real file, no LLM)", async () => {
   });
 });
 
-describe.skipIf(!existsSync(F("real_europresse.pdf")))("Europresse draft", async () => {
+if (existsSync(F("real_europresse.pdf"))) describe("Europresse draft", async () => {
   const { parseEuropresse } = await import("../src/core/europresse");
   const { europresseDraft } = await import("../src/core/merge");
   const doc = await pdfDoc(F("real_europresse.pdf"));

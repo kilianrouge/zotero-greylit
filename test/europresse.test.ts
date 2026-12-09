@@ -6,7 +6,7 @@ import { parseEuropresse, pagesFromText, isEuropresse } from "../src/core/europr
 const F = `${__dirname}/fixtures/real_europresse.pdf`;
 
 // The export is licensed for personal use only and is not in the public repo.
-describe.skipIf(!existsSync(F))("Europresse export (real file)", async () => {
+if (existsSync(F)) describe("Europresse export (real file)", async () => {
   const doc = await pdfDoc(F);
   const { allText } = await recognizerData(F);
   const expected = {
@@ -36,5 +36,19 @@ describe.skipIf(!existsSync(F))("Europresse export (real file)", async () => {
     const para = allText.map((p) => p.replace(/(https?:\/\/\S+)\n(\S+)/, "$1 $2")).join("\f");
     const arts = parseEuropresse(pagesFromText(para));
     expect(arts[0].url).toBe(expected.url);
+  });
+});
+
+describe("Europresse detection and author parsing (no fixture needed)", () => {
+  it("detects the export footer", () => {
+    expect(isEuropresse("Documents sauvegardés par ENPC Lundi 7 décembre 2026\nService fourni par CEDROM-SNi Inc.")).toBe(true);
+    expect(isEuropresse("Rapport annuel 2025")).toBe(false);
+  });
+  it("splits author lines", async () => {
+    const { parseAuthors } = await import("../src/core/europresse");
+    expect(parseAuthors("Par Jean-Michel BEZAT et Marie Dupont")).toEqual([
+      { lastName: "Bezat", firstName: "Jean-Michel" },
+      { lastName: "Dupont", firstName: "Marie" },
+    ]);
   });
 });
