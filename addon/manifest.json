@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "GreyLit",
+  "version": "0.3.0",
+  "description": "Metadata for grey literature: French institutional reports, web pages printed to PDF, news articles. Entity normalisation, Albert LLM fallback with quoted evidence.",
+  "author": "Kilian Rouge",
+  "icons": {
+    "48": "content/icon.svg",
+    "96": "content/icon.svg"
+  },
+  "applications": {
+    "zotero": {
+      "id": "greylit@kilianrouge",
+      "update_url": "https://raw.githubusercontent.com/kilianrouge/zotero-greylit/main/updates.json",
+      "strict_min_version": "10.0",
+      "strict_max_version": "10.0.*"
+    }
+  },
+  "homepage_url": "https://github.com/kilianrouge/zotero-greylit"
+}

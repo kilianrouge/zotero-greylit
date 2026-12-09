@@ -1,0 +1,28 @@
+{
+  "name": "zotero-greylit",
+  "version": "0.3.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "release": "node scripts/release.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "citeproc": "^2.5.0",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^4.10.38",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zotero-types": "^4.1.3"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kilianrouge/zotero-greylit.git"
+  }
+}

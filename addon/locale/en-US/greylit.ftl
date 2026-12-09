@@ -1,0 +1,14 @@
+greylit-menu-submenu =
+    .label = GreyLit
+greylit-menu-retrieve =
+    .label = Retrieve metadata
+greylit-menu-normalize =
+    .label = Normalise organisation names and dates
+greylit-menu-reviewed =
+    .label = Mark metadata as reviewed
+greylit-menu-add =
+    .label = Add Item from URL or Identifier (GreyLit)…
+greylit-menu-open-entities =
+    .label = Show GreyLit Organisations File
+greylit-menu-copy-log =
+    .label = Copy GreyLit Log

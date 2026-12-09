@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+build/
+addon/content/greylit.js
+# Europresse exports are licensed for personal use only: never commit them
+test/fixtures/real_europresse.pdf

@@ -1,0 +1,17 @@
+pref("extensions.greylit.mode", "after");
+pref("extensions.greylit.baseURL", "https://albert.api.etalab.gouv.fr/v1");
+pref("extensions.greylit.apiKey", "");
+pref("extensions.greylit.model", "openweight-medium");
+pref("extensions.greylit.alwaysLLM", false);
+pref("extensions.greylit.evidenceNote", true);
+pref("extensions.greylit.omitPublisherWhenSameAsAuthor", true);
+pref("extensions.greylit.writeShortAuthor", true);
+pref("extensions.greylit.wikidata", true);
+pref("extensions.greylit.wayback", true);
+pref("extensions.greylit.waybackSave", false);
+pref("extensions.greylit.normalizeZoteroResults", true);
+pref("extensions.greylit.learn", true);
+pref("extensions.greylit.downloadLinkedPDF", true);
+pref("extensions.greylit.maxPagesForTail", 150);
+pref("extensions.greylit.entitiesPath", "");
+pref("extensions.greylit.overrideZoteroGuesses", true);

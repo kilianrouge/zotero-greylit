@@ -1,0 +1,48 @@
+<vbox id="greylit-prefpane" onload="GreyLitPrefs.init(window)">
+  <groupbox>
+    <label><html:h2>LLM (Albert API)</html:h2></label>
+    <label value="Base URL (OpenAI-compatible)"/>
+    <html:input type="text" id="greylit-baseURL" preference="extensions.greylit.baseURL" style="width: 30em"/>
+    <label value="API key (stored in Zotero's prefs.js on this computer)"/>
+    <html:input type="password" id="greylit-apiKey" preference="extensions.greylit.apiKey" style="width: 30em"/>
+    <label value="Model"/>
+    <hbox align="center">
+      <html:input type="text" id="greylit-model" preference="extensions.greylit.model" list="greylit-models" style="width: 20em"/>
+      <html:datalist id="greylit-models"/>
+      <button id="greylit-load-models" label="Load models / test key" oncommand="GreyLitPrefs.loadModels(window)"/>
+    </hbox>
+    <label id="greylit-model-status" value=""/>
+    <checkbox label="Always ask the LLM, even when a site translator or DOI gave metadata" preference="extensions.greylit.alwaysLLM" native="true"/>
+  </groupbox>
+
+  <groupbox>
+    <label><html:h2>When a standalone PDF is added</html:h2></label>
+    <menulist id="greylit-mode" preference="extensions.greylit.mode" native="true">
+      <menupopup>
+        <menuitem label="Run when Zotero's own recognition fails (recommended)" value="after"/>
+        <menuitem label="Run instead of Zotero (turn off “Automatically retrieve metadata for PDFs” in General)" value="instead"/>
+        <menuitem label="Never automatically (right-click only)" value="off"/>
+      </menupopup>
+    </menulist>
+    <checkbox label="Redo items that Zotero guessed without a DOI, ISBN or arXiv id" preference="extensions.greylit.overrideZoteroGuesses" native="true"/>
+    <checkbox label="Normalise organisation names on items recognised by Zotero" preference="extensions.greylit.normalizeZoteroResults" native="true"/>
+    <checkbox label="When a pasted page links to a PDF, attach it" preference="extensions.greylit.downloadLinkedPDF" native="true"/>
+  </groupbox>
+
+  <groupbox>
+    <label><html:h2>Output</html:h2></label>
+    <checkbox label="Add a child note with sources and quoted evidence for each field" preference="extensions.greylit.evidenceNote" native="true"/>
+    <checkbox label="Leave Institution empty when it is the same as the author (APA 7)" preference="extensions.greylit.omitPublisherWhenSameAsAuthor" native="true"/>
+    <checkbox label="Write the acronym as tex.shortauthor in Extra (Better BibTeX)" preference="extensions.greylit.writeShortAuthor" native="true"/>
+    <checkbox label="Look up Wayback Machine snapshots for web pages and news" preference="extensions.greylit.wayback" native="true"/>
+    <checkbox label="…and ask the Wayback Machine to save the page when no snapshot exists" preference="extensions.greylit.waybackSave" native="true"/>
+  </groupbox>
+
+  <groupbox>
+    <label><html:h2>Organisations</html:h2></label>
+    <checkbox label="Link organisations to Wikidata (exact matches only)" preference="extensions.greylit.wikidata" native="true"/>
+    <checkbox label="Learn from my corrections of organisation names" preference="extensions.greylit.learn" native="true"/>
+    <label value="Organisations file (leave empty for the Zotero data directory; can point into an Obsidian vault)"/>
+    <html:input type="text" id="greylit-entitiesPath" preference="extensions.greylit.entitiesPath" style="width: 30em" placeholder="…/Zotero/greylit/entities.json"/>
+  </groupbox>
+</vbox>
